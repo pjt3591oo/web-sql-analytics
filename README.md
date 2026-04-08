@@ -47,6 +47,78 @@ bun run dev
 bun run build
 ```
 
+## 배포 (GitHub Pages)
+
+이 프로젝트는 GitHub Pages로 배포할 수 있습니다.
+
+### 1. 사전 준비
+
+`vite.config.ts`의 `base`를 본인의 레포 이름에 맞게 설정합니다:
+
+```ts
+export default defineConfig({
+  base: '/<레포-이름>/',
+  // ...
+})
+```
+
+`package.json`의 `homepage`도 맞춰줍니다:
+
+```json
+{
+  "homepage": "https://<username>.github.io/<레포-이름>/"
+}
+```
+
+### 2. 배포
+
+```bash
+# 빌드 + GitHub Pages 배포 (한 번에)
+bun run deploy
+```
+
+이 명령은 `dist/` 폴더를 `gh-pages` 브랜치에 푸시합니다.
+
+### 3. GitHub 설정 확인
+
+GitHub 레포 > **Settings** > **Pages**에서:
+- **Source**: `Deploy from a branch`
+- **Branch**: `gh-pages` / `/ (root)`
+
+배포 후 1-2분이면 접속 가능합니다.
+
+### 4. GitHub Actions로 자동 배포 (선택)
+
+`main` 브랜치에 푸시할 때마다 자동 배포하려면 `.github/workflows/deploy.yml`을 생성합니다:
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+```
+
+이 경우 GitHub 레포 > **Settings** > **Pages** > **Source**를 `GitHub Actions`로 변경합니다.
+
 ## 사용법
 
 1. 앱 실행 후 **Examples** 드롭다운에서 샘플 쿼리 선택 (또는 직접 작성)
